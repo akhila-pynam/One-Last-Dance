@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reverse Linked List - Step by Step</title>
+<style>
+:root{--page:#ffffff;--text-primary:#222;--text-secondary:#666;--text-muted:#999;--text-accent:#185FA5;--text-warning:#854F0B;--text-success:#3B6D11;--text-danger:#A32D2D;--bg-accent:#E6F1FB;--bg-neutral:#f1f1f1;--border:#ddd;--border-strong:#999;--btn:#ffffff;--btn-hover:#f3f3f3;--radius:8px;--font-mono:monospace;--kw:#A626A4;--ty:#C18401;--cn:#0184BC;--nu:#986801;--op:#E45649;--fn:#4078F2;--hl:#D6E6F8;}
+[data-theme="dark"]{--page:#1e1e1e;--text-primary:#ececec;--text-secondary:#b0b0b0;--text-muted:#8a8a8a;--text-accent:#85B7EB;--text-warning:#FAC775;--text-success:#97C459;--text-danger:#F09595;--bg-accent:#0C447C;--bg-neutral:#333;--border:#3a3a3a;--border-strong:#777;--btn:#2a2a2a;--btn-hover:#363636;--kw:#C678DD;--ty:#E5C07B;--cn:#56B6C2;--nu:#D19A66;--op:#E06C75;--fn:#61AFEF;--hl:#1E3A5C;}
+body{font-family:system-ui,sans-serif;max-width:720px;margin:40px auto;padding:0 16px;color:var(--text-primary);background:var(--page);}
+h1{font-size:22px;font-weight:500;margin:0;}
+button{padding:8px 16px;border:1px solid var(--border-strong);border-radius:8px;background:var(--btn);color:var(--text-primary);cursor:pointer;font-size:14px;}
+button:hover{background:var(--btn-hover);}
+input{padding:8px 10px;border:1px solid var(--border-strong);border-radius:8px;font-size:14px;width:260px;background:var(--btn);color:var(--text-primary);}
+.line{padding:0 6px;border-radius:4px;white-space:pre;}
+.line.active{background:var(--hl);}
+.kw{color:var(--kw);} .ty{color:var(--ty);} .cn{color:var(--cn);} .nu{color:var(--nu);} .op{color:var(--op);} .fn{color:var(--fn);}
+#code{background:var(--bg-neutral);}
+</style>
+<script>
+(function(){let t=null;try{t=localStorage.getItem('stepper-theme');}catch(e){}
+if(!t)t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+document.documentElement.setAttribute('data-theme',t);})();
+function hl(c){const e=c.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+return e.replace(/\b(while|if|else|return)\b|\b(nullptr|true|false)\b|\b(ListNode)\b|-&gt;|\b(\d+)\b|(\?|:)/g,(m,kw,cn,ty,nu,op)=>
+kw?`<span class="kw">${m}</span>`:cn?`<span class="cn">${m}</span>`:ty?`<span class="ty">${m}</span>`:nu?`<span class="nu">${m}</span>`:`<span class="op">${m}</span>`);}
+function toggleTheme(){const now=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
+document.documentElement.setAttribute('data-theme',now);try{localStorage.setItem('stepper-theme',now);}catch(e){}
+document.getElementById('themeBtn').textContent=now==='dark'?'Light mode':'Dark mode';}
+</script>
+</head><body>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+<h1>Reverse Linked List: step by step</h1>
+<button id="themeBtn" onclick="toggleTheme()">Dark mode</button>
+</div>
+<script>document.getElementById('themeBtn').textContent=document.documentElement.getAttribute('data-theme')==='dark'?'Light mode':'Dark mode';</script>
+<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+<label for="in1" style="font-size:14px;color:var(--text-secondary);">list</label><input id="in1" value="1, 2, 3">
+<button id="run">Run</button>
+<span id="err" style="font-size:13px;color:var(--text-danger);"></span>
+</div>
+<div style="font-size:12px;color:var(--text-muted);margin:6px 0 8px;">Numbers separated by commas, 1 to 7 of them.</div>
+<div style="font-size:15px;margin:6px 0;">Output: <span id="out" style="font-family:var(--font-mono);"></span></div>
+<svg id="pic" viewBox="0 0 680 210" width="100%"></svg>
+<div id="cap" style="font-size:16px;min-height:52px;margin:8px 0 12px;line-height:1.6;"></div>
+<div id="code" style="font-family:var(--font-mono);font-size:14px;border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px;line-height:1.9;"></div>
+<div style="display:flex;align-items:center;gap:12px;margin-top:14px;">
+<button id="back">&larr; Back</button><button id="next">Next &rarr;</button>
+<span id="cnt" style="font-size:13px;color:var(--text-secondary);"></span>
+</div>
+<script>
+let V=[],S=[],k=0;
+const codeLines=["ListNode* prev = nullptr;","ListNode* curr = head;","while (curr != nullptr) {","  ListNode* next = curr->next;","  curr->next = prev;","  prev = curr;","  curr = next;","}","return prev;"];
+function build(){S=[];const n=V.length;let a=Array(n).fill('R'),p=-1,c=0,nx=null;
+const nm=x=>x<0||x>=n?'null':`node ${V[x]}`;
+S.push({a:[...a],p,c,n:null,l:1,t:`Start. prev = null, curr = ${nm(0)}. All arrows still point forward.`});
+while(c<n){nx=c+1;S.push({a:[...a],p,c,n:nx,l:3,t:`Save next = ${nm(nx)}, so we don't lose the rest of the list.`});
+a[c]='L';S.push({a:[...a],p,c,n:nx,l:4,t:`Flip: ${nm(c)} now points back to ${nm(p)}. This is the line that reverses.`,flip:c});
+p=c;S.push({a:[...a],p,c,n:nx,l:5,t:`prev moves to ${nm(p)}. Only the label moves.`});
+c=nx;S.push({a:[...a],p,c,n:nx,l:6,t:`curr moves to ${nm(c)}.`});}
+const out=[...V].reverse();
+S.push({a:[...a],p,c,n:null,l:8,t:`curr is null, so the loop stops. Return prev = ${nm(p)}. The list is now ${out.join(' → ')} → null.`});
+document.getElementById('out').textContent='['+out.join(', ')+']';k=0;draw();}
+function draw(){const s=S[k],n=V.length,gap=600/(n+2),X=i=>40+gap*(i+1)+gap/2-gap/2,w=Math.min(64,gap-22);
+const cx=i=>40+gap*(i+1);
+let h=`<defs><marker id="mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#878787"/></marker><marker id="mc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#D85A30"/></marker></defs>`;
+const bx=(x,label,isNull)=>`<rect x="${x-w/2}" y="45" width="${w}" height="44" rx="4" fill="${isNull?'none':'var(--bg-neutral)'}" stroke="var(--border-strong)" ${isNull?'stroke-dasharray="4 3"':''}/><text x="${x}" y="73" text-anchor="middle" font-size="${w<50?13:16}" fill="${isNull?'var(--text-secondary)':'var(--text-primary)'}">${label}</text>`;
+h+=bx(cx(-1),'null',true)+bx(cx(n),'null',true);
+V.forEach((v,i)=>{h+=bx(cx(i),v,false);});
+V.forEach((v,i)=>{const fl=s.flip===i,col=fl?'#D85A30':'#878787',m=fl?'mc':'mg';
+if(s.a[i]==='R')h+=`<line x1="${cx(i)+w/2}" y1="58" x2="${cx(i+1)-w/2-2}" y2="58" stroke="${col}" stroke-width="2" marker-end="url(#${m})"/>`;
+else h+=`<line x1="${cx(i)-w/2}" y1="78" x2="${cx(i-1)+w/2+2}" y2="78" stroke="${col}" stroke-width="2" marker-end="url(#${m})"/>`;});
+const tg=(i,row,name,col)=>i===null?'':`<text x="${cx(i)}" y="${128+row*24}" text-anchor="middle" font-size="13" fill="${col}">${name}</text>`;
+h+=tg(s.p,0,'prev','var(--text-accent)')+tg(s.c,1,'curr','var(--text-success)')+tg(s.n,2,'next','var(--text-warning)');
+document.getElementById('pic').innerHTML=h;document.getElementById('cap').textContent=s.t;showCode(s.l===1?1:s.l);
+document.getElementById('cnt').textContent=`Step ${k+1} of ${S.length}`;}
+
+function parse(txt){const parts=txt.split(',').map(x=>x.trim()).filter(x=>x!=='');
+if(parts.length===0)throw 'Enter at least 1 number.';
+if(parts.some(p=>isNaN(Number(p))))throw 'Use numbers separated by commas.';
+if(parts.length>7)throw 'Up to 7 numbers please.';return parts.map(Number);}
+function esc(c){return c.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function showCode(l){document.getElementById('code').innerHTML=codeLines.map((c,n)=>`<div class="line ${n===l?'active':''}">${hl(c)}</div>`).join('');}
+function run(){const e=document.getElementById('err');try{V=parse(document.getElementById('in1').value);e.textContent='';build();}catch(m){e.textContent=m;}}
+document.getElementById('run').onclick=run;
+document.getElementById('in1').addEventListener('input',()=>{document.getElementById('err').textContent='';});
+document.getElementById('in1').addEventListener('keydown',ev=>{if(ev.key==='Enter')run();});
+document.getElementById('next').onclick=()=>{if(k<S.length-1){k++;draw();}};
+document.getElementById('back').onclick=()=>{if(k>0){k--;draw();}};
+run();
+</script>
+</body></html>

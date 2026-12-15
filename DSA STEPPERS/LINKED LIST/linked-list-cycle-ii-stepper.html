@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linked List Cycle II - Step by Step</title>
+<style>
+:root{--page:#ffffff;--text-primary:#222;--text-secondary:#666;--text-muted:#999;--text-accent:#185FA5;--text-warning:#854F0B;--text-success:#3B6D11;--text-danger:#A32D2D;--bg-accent:#E6F1FB;--bg-neutral:#f1f1f1;--border:#ddd;--border-strong:#999;--btn:#ffffff;--btn-hover:#f3f3f3;--radius:8px;--font-mono:monospace;--kw:#A626A4;--ty:#C18401;--cn:#0184BC;--nu:#986801;--op:#E45649;--fn:#4078F2;--hl:#D6E6F8;}
+[data-theme="dark"]{--page:#1e1e1e;--text-primary:#ececec;--text-secondary:#b0b0b0;--text-muted:#8a8a8a;--text-accent:#85B7EB;--text-warning:#FAC775;--text-success:#97C459;--text-danger:#F09595;--bg-accent:#0C447C;--bg-neutral:#333;--border:#3a3a3a;--border-strong:#777;--btn:#2a2a2a;--btn-hover:#363636;--kw:#C678DD;--ty:#E5C07B;--cn:#56B6C2;--nu:#D19A66;--op:#E06C75;--fn:#61AFEF;--hl:#1E3A5C;}
+body{font-family:system-ui,sans-serif;max-width:720px;margin:40px auto;padding:0 16px;color:var(--text-primary);background:var(--page);}
+h1{font-size:22px;font-weight:500;margin:0;}
+button{padding:8px 16px;border:1px solid var(--border-strong);border-radius:8px;background:var(--btn);color:var(--text-primary);cursor:pointer;font-size:14px;}
+button:hover{background:var(--btn-hover);}
+input{padding:8px 10px;border:1px solid var(--border-strong);border-radius:8px;font-size:14px;width:260px;background:var(--btn);color:var(--text-primary);}
+.line{padding:0 6px;border-radius:4px;white-space:pre;}
+.line.active{background:var(--hl);}
+.kw{color:var(--kw);} .ty{color:var(--ty);} .cn{color:var(--cn);} .nu{color:var(--nu);} .op{color:var(--op);} .fn{color:var(--fn);}
+#code{background:var(--bg-neutral);}
+</style>
+<script>
+(function(){let t=null;try{t=localStorage.getItem('stepper-theme');}catch(e){}
+if(!t)t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+document.documentElement.setAttribute('data-theme',t);})();
+function hl(c){const e=c.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+return e.replace(/\b(while|if|else|return)\b|\b(nullptr|true|false)\b|\b(ListNode)\b|-&gt;|\b(\d+)\b|(\?|:)/g,(m,kw,cn,ty,nu,op)=>
+kw?`<span class="kw">${m}</span>`:cn?`<span class="cn">${m}</span>`:ty?`<span class="ty">${m}</span>`:nu?`<span class="nu">${m}</span>`:`<span class="op">${m}</span>`);}
+function toggleTheme(){const now=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
+document.documentElement.setAttribute('data-theme',now);try{localStorage.setItem('stepper-theme',now);}catch(e){}
+document.getElementById('themeBtn').textContent=now==='dark'?'Light mode':'Dark mode';}
+</script>
+</head><body>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+<h1>Linked List Cycle II: step by step</h1>
+<button id="themeBtn" onclick="toggleTheme()">Dark mode</button>
+</div>
+<script>document.getElementById('themeBtn').textContent=document.documentElement.getAttribute('data-theme')==='dark'?'Light mode':'Dark mode';</script>
+<div style="display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;align-items:center;max-width:460px;">
+<label for="in1" style="font-size:14px;color:var(--text-secondary);">list</label><input id="in1" value="3, 2, 0, -4">
+<label for="in2" style="font-size:14px;color:var(--text-secondary);">pos</label><input id="in2" value="1">
+</div>
+<div style="display:flex;align-items:center;gap:12px;margin:10px 0 4px;">
+<button id="run">Run</button>
+<span id="err" style="font-size:13px;color:var(--text-danger);"></span>
+</div>
+<div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">list: 1 to 7 numbers separated by commas. pos: the node (counting from 0) that the last node points back to, or -1 for no cycle.</div>
+<div style="font-size:15px;margin:6px 0;">Output: <span id="out" style="font-family:var(--font-mono);"></span></div>
+<svg id="pic" viewBox="0 -18 680 150" width="100%"></svg>
+<div id="cap" style="font-size:16px;min-height:52px;margin:8px 0 12px;line-height:1.6;"></div>
+<div id="code" style="font-family:var(--font-mono);font-size:14px;border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px;line-height:1.9;"></div>
+<div style="display:flex;align-items:center;gap:12px;margin-top:14px;">
+<button id="back">&larr; Back</button><button id="next">Next &rarr;</button>
+<span id="cnt" style="font-size:13px;color:var(--text-secondary);"></span>
+</div>
+<script>
+let V=[],P=-1,S=[],k=0;
+const codeLines=["ListNode* slow = head;","ListNode* fast = head;","while (fast != nullptr && fast->next != nullptr) {","  slow = slow->next;","  fast = fast->next->next;","  if (slow == fast) {","    slow = head;","    while (slow != fast) {","      slow = slow->next;  fast = fast->next;","    }","    return slow;","  }","}","return nullptr;"];
+function nxt(i){const n=V.length;if(i<0||i>=n)return n;return i<n-1?i+1:(P>=0?P:n);}
+function build(){S=[];const n=V.length;let s=0,f=0;const nm=x=>x>=n?'null':`node ${V[x]} (index ${x})`;
+S.push({s,f,l:1,t:`Start: slow and fast both on ${nm(0)}.`});let guard=0,res=null;
+while(guard++<60){const ok=f<n&&nxt(f)<n;
+S.push({s,f,l:2,t:ok?`Check: fast is on ${nm(f)} and fast->next exists, so loop again.`:(f>=n?"Check: fast is null, so stop.":`Check: fast is on ${nm(f)} but fast->next is null, so stop.`)});
+if(!ok){res=null;break;}
+s=nxt(s);S.push({s,f,l:3,t:`slow moves 1 step to ${nm(s)}.`});
+f=nxt(nxt(f));S.push({s,f,l:4,t:f>=n?"fast moves 2 steps and falls off the end (null).":`fast moves 2 steps to ${nm(f)}.`});
+if(s===f){S.push({s,f,l:5,t:`They met on ${nm(s)}, so there IS a cycle. Now find where it starts.`,meet:true});
+s=0;S.push({s,f,l:6,t:`Send slow back to head (${nm(0)}). fast stays at the meeting point.`,p2:true});
+let g=0;while(g++<60){S.push({s,f,l:7,t:s===f?`slow and fast are on the same node, so stop.`:`slow (${nm(s)}) != fast (${nm(f)}), so keep moving.`,p2:true});
+if(s===f)break;s=nxt(s);f=nxt(f);S.push({s,f,l:8,t:`Both move 1 step: slow to ${nm(s)}, fast to ${nm(f)}.`,p2:true});}
+S.push({s,f,l:10,t:`Return slow = ${nm(s)}. That's where the cycle starts.`,start:true});res=s;break;}
+S.push({s,f,l:5,t:"slow and fast are on different nodes, so keep going."});}
+if(res===null)S.push({s,f,l:13,t:"fast reached the end, so there's no cycle: return nullptr."});
+document.getElementById('out').textContent=res===null?'no cycle (nullptr)':`tail connects to node index ${res}`;k=0;draw();}
+function draw(){const st=S[k],n=V.length,gap=600/(n+1),cx=i=>40+gap*i+gap/2,w=Math.min(52,gap-20);
+let h='<defs><marker id="mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#878787"/></marker><marker id="mc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#D85A30"/></marker></defs>';
+const showNull=P<0;
+for(let i=0;i<n+(showNull?1:0);i++){const x=cx(i),isNull=i===n,meet=(st.meet||st.start)&&i===st.s;
+h+=`<rect x="${x-w/2}" y="30" width="${w}" height="40" rx="4" fill="${isNull?'none':(meet?'#FAECE7':'var(--bg-neutral)')}" stroke="${meet?'#D85A30':'var(--border-strong)'}" stroke-width="${meet?2:1}" ${isNull?'stroke-dasharray="4 3"':''}/><text x="${x}" y="55" text-anchor="middle" font-size="15" fill="${isNull?'var(--text-secondary)':(meet?'#712B13':'var(--text-primary)')}">${isNull?'null':V[i]}</text>`;
+if(i<n-1||(i===n-1&&showNull))h+=`<line x1="${x+w/2}" y1="50" x2="${cx(i+1)-w/2-2}" y2="50" stroke="#878787" stroke-width="1.5" marker-end="url(#mg)"/>`;}
+if(!showNull){const self=P===n-1,x1=cx(n-1)+(self?12:0),x2=cx(P)-(self?12:0),y=70;
+h+=`<path d="M${x1} ${y} L${x1} ${y+26} L${x2} ${y+26} L${x2} ${y+3}" fill="none" stroke="#D85A30" stroke-width="1.5" marker-end="url(#mc)"/>`;
+h+=`<text x="${(x1+x2)/2}" y="${y+42}" text-anchor="middle" font-size="12" fill="#D85A30">${P===n-1?'points to itself':'tail links back'}</text>`;}
+const sx=cx(Math.min(st.s,n)),fx=cx(Math.min(st.f,n));
+h+=`<text x="${sx}" y="22" text-anchor="middle" font-size="13" fill="var(--text-accent)">slow</text>`;
+h+=`<text x="${fx}" y="${sx===fx?6:22}" text-anchor="middle" font-size="13" fill="var(--text-warning)">fast</text>`;
+document.getElementById('pic').innerHTML=h;document.getElementById('cap').textContent=st.t;
+document.getElementById('code').innerHTML=codeLines.map((c,j)=>`<div class="line ${j===st.l||(st.l===1&&j===0)?'active':''}">${hl(c)}</div>`).join('');
+document.getElementById('cnt').textContent=`Step ${k+1} of ${S.length}`;}
+function run(){const e=document.getElementById('err');
+try{const parts=document.getElementById('in1').value.split(',').map(x=>x.trim()).filter(x=>x!=='');
+if(!parts.length)throw 'Enter at least 1 number.';if(parts.some(p=>isNaN(Number(p))))throw 'Use numbers separated by commas.';if(parts.length>7)throw 'Up to 7 numbers please.';
+const p=Number(document.getElementById('in2').value.trim());
+if(!Number.isInteger(p)||p<-1||p>=parts.length)throw `pos must be -1 or a whole number from 0 to ${parts.length-1}.`;
+V=parts.map(Number);P=p;e.textContent='';build();}catch(m){e.textContent=m;}}
+document.getElementById('run').onclick=run;
+['in1','in2'].forEach(id=>{const el=document.getElementById(id);el.addEventListener('input',()=>{document.getElementById('err').textContent='';});el.addEventListener('keydown',ev=>{if(ev.key==='Enter')run();});});
+document.getElementById('next').onclick=()=>{if(k<S.length-1){k++;draw();}};
+document.getElementById('back').onclick=()=>{if(k>0){k--;draw();}};
+run();
+</script>
+
+</body></html>
